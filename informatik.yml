@@ -123,6 +123,10 @@
         - cinnamon-common
         - nemo-fileroller
         - catfish
+        
+        # lokale virtuelle Maschinen verwalten
+        - qemu-system-x86
+        - qemu-utils
 
         # Flatpak Support
         - flatpak
