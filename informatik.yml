@@ -241,6 +241,7 @@
         - io.github.shiftey.Desktop
         - org.localsend.localsend_app
         - it.mijorus.gearlever
+        - org.onlyoffice.desktopeditors
       state: present
       method: system
       
