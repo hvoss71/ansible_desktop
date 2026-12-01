@@ -271,9 +271,9 @@
         - --filesystem=~/Files
         - --filesystem=~/Groups
         - org.apache.netbeans
-    when: >
-      "'~/Files' not in netbeans_override.stdout or
-       '~/Groups' not in netbeans_override.stdout"
+      when: >
+        ('~/Files' not in netbeans_override.stdout) or
+        ('~/Groups' not in netbeans_override.stdout)
 
 
   ###########################################################################
