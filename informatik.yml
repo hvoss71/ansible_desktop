@@ -251,6 +251,29 @@
         - org.thonny.Thonny
       state: absent
       method: system
+      
+  - name: Vorhandene NetBeans-Flatpak-Berechtigungen abfragen
+    ansible.builtin.command:
+      argv:
+        - flatpak
+        - override
+        - --show
+        - org.apache.netbeans
+    register: netbeans_override
+    changed_when: false
+
+  - name: NetBeans Zugriff auf IServ-Dateiordner erlauben
+    ansible.builtin.command:
+      argv:
+        - flatpak
+        - override
+        - --system
+        - --filesystem=~/Files
+        - --filesystem=~/Groups
+        - org.apache.netbeans
+    when: >
+      "'~/Files' not in netbeans_override.stdout or
+       '~/Groups' not in netbeans_override.stdout"
 
 
   ###########################################################################
