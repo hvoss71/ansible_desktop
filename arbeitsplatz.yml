@@ -1,0 +1,188 @@
+---
+# Playbook: Grundausstattung der Arbeitsplätze in den Lehrerzimmern und der Sozialarbeit (Cinnamon)
+# Debian/Ubuntu + automatische Aktualisierung via ansible-pull
+
+
+- hosts: localhost
+  connection: local
+  become: true
+  gather_facts: true
+
+  vars:
+    repo_url: "https://github.com/hvoss71/ansible_desktop.git"
+    playbook_file: "arbeitsplatz.yml"
+
+  tasks:
+
+  ###########################################################################
+  # 1. Cronjob für automatische Aktualisierung
+  ###########################################################################
+
+  - name: Stelle sicher, dass der Cron-Dienst läuft
+    ansible.builtin.systemd:
+      name: cron
+      state: started
+      enabled: true
+
+  - name: Füge Cronjob für ansible-pull hinzu
+    ansible.builtin.cron:
+      name: "Ansible Auto-Provision"
+      user: root
+      minute: "*/10"
+      job: "ansible-pull -U {{ repo_url }} {{ playbook_file }} > /var/log/ansible-pull.log 2>&1"
+      state: present
+
+  ###########################################################################
+  # 2. Benutzer- und Gruppenverwaltung
+  ###########################################################################
+
+  - name: Stelle sicher, dass die Gruppe 'hainberg' existiert
+    ansible.builtin.group:
+      name: hainberg
+      state: present
+
+  - name: Erzeuge lokalen Notfall-Benutzer 'hainberg-local'
+    ansible.builtin.user:
+      name: hainberg-local
+      uid: 2001
+      group: users
+      create_home: yes
+      shell: /bin/bash
+      password: "{{ 'hainberg' | password_hash('sha512') }}"
+      state: present
+
+  ###########################################################################
+  # 3. Systemupdates
+  ###########################################################################
+
+  - name: Aktualisiere Paketquellen und installiere Updates
+    ansible.builtin.apt:
+      update_cache: yes
+      upgrade: dist
+
+  ###########################################################################
+  # 4. Anwendungen aus Debian-/Ubuntu-Repositories
+  ###########################################################################
+
+  - name: "Prüfe Distribution"
+    debug:
+      msg: "Distribution erkannt: {{ ansible_facts.distribution }} {{ ansible_facts.distribution_version }}"
+
+  - name: "Installiere Chromium unter Debian (APT)"
+    ansible.builtin.apt:
+      name:
+        - chromium
+        - chromium-l10n
+      state: present
+      update_cache: yes
+    when: ansible_facts.distribution == "Debian"
+  
+  - name: Installiere Standardanwendungen
+    ansible.builtin.apt:
+      name:
+      
+        # Editoren
+        - kate
+        - gedit
+        
+        # Grafik / Multimedia
+        - gimp
+        - gwenview
+        - inkscape
+        - shotcut
+        - libheif-examples
+        - heif-gdk-pixbuf
+
+        # Office
+        - libreoffice
+        - libreoffice-l10n-de
+
+        # Cinnamon Desktop
+        - cinnamon
+        - cinnamon-common
+        - nemo-fileroller
+        - catfish
+        
+        # lokale virtuelle Maschinen verwalten
+        - qemu-system-x86
+        - qemu-utils
+
+        # Flatpak Support
+        - flatpak
+        - gnome-software-plugin-flatpak
+
+        # FUSE-Support
+        - libfuse2t64
+      state: present
+      update_cache: yes
+    ignore_errors: yes
+    
+
+  ###########################################################################
+  # 5. Automatisches Entfernen aller GNOME-Spiele (Debian/Ubuntu)
+  ###########################################################################
+
+  - name: Entferne GNOME-Spiele
+    ansible.builtin.apt:
+      name:
+        - aisleriot
+        - gnome-2048
+        - iagno
+        - gnome-robots
+        - gnome-mahjongg
+        - gnome-mines
+        - gnome-sudoku
+        - four-in-a-row
+        - five-or-more
+        - hitori
+        - gnome-four-in-a-row
+        - gnome-klotski
+        - lightsoff
+        - gnome-nibbles
+        - quadrapassel
+        - swell-foop
+        - gnome-tetravex
+        - gnome-taquin
+        - tali
+      state: absent
+      purge: true
+    become: true
+
+  ###########################################################################
+  # 6. Flatpak-Integration und externe Software
+  ###########################################################################
+
+  - name: Füge Flathub-Repository hinzu (systemweit)
+    community.general.flatpak_remote:
+      name: flathub
+      state: present
+      flatpakrepo_url: "https://dl.flathub.org/repo/flathub.flatpakrepo"
+      method: system
+
+  - name: Installiere Unterrichtssoftware über Flatpak
+    community.general.flatpak:
+      name:
+        - com.github.PintaProject.Pinta
+        - com.jgraph.drawio.desktop
+        - io.github.shiftey.Desktop
+        - org.localsend.localsend_app
+        - it.mijorus.gearlever
+        - org.onlyoffice.desktopeditors
+      state: present
+      method: system
+      
+  ###########################################################################
+  # 7. Systempflege
+  ###########################################################################
+
+  - name: Entferne nicht benötigte Pakete
+    ansible.builtin.apt:
+      autoremove: yes
+      autoclean: yes
+
+  - name: Ausgabe nach Installation
+    ansible.builtin.debug:
+      msg: >
+        Arbeitsplatz-Grundausstattung (Cinnamon) ist installiert.
+        Das System prüft alle 10 Minuten auf Aktualisierungen über GitHub.
+        Neustart empfohlen.
