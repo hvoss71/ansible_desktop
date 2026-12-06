@@ -111,6 +111,7 @@
         - lightning
         - thunderbird-l10n
         - lightning-l10n
+        - hunspell
         - hunspell-de-de
 
         # Cinnamon Desktop
