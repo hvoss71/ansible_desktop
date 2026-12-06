@@ -105,6 +105,13 @@
         # Office
         - libreoffice
         - libreoffice-l10n-de
+        
+        # E-Mail
+        - thunderbird
+        - lightning
+        - thunderbird-l10n
+        - lightning-l10n
+        - hunspell-de-de
 
         # Cinnamon Desktop
         - cinnamon
@@ -172,7 +179,6 @@
     community.general.flatpak:
       name:
         - com.github.PintaProject.Pinta
-        - com.jgraph.drawio.desktop
         - io.github.shiftey.Desktop
         - org.localsend.localsend_app
         - it.mijorus.gearlever
