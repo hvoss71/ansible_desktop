@@ -85,6 +85,15 @@
         - kate
         - gedit
         
+        # Scanner
+        - simple-scan
+        - skanlite 
+        - sane-utils
+        - libsane1
+        - xsane
+        - sane-airscan
+        - hplip
+        
         # Grafik / Multimedia
         - gimp
         - gwenview
@@ -168,6 +177,7 @@
         - org.localsend.localsend_app
         - it.mijorus.gearlever
         - org.onlyoffice.desktopeditors
+        - com.naps2.Naps2
       state: present
       method: system
       
