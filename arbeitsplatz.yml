@@ -108,7 +108,7 @@
         
         # E-Mail
         - thunderbird
-        - thunderbird-l10n
+        - thunderbird-l10n-de
         - hunspell
         - hunspell-de-de
 
