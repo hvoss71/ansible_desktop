@@ -108,9 +108,7 @@
         
         # E-Mail
         - thunderbird
-        - lightning
         - thunderbird-l10n
-        - lightning-l10n
         - hunspell
         - hunspell-de-de
 
