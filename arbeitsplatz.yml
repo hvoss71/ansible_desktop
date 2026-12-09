@@ -124,15 +124,24 @@
         - qemu-system-x86
         - qemu-utils
 
-        # Flatpak Support
-        - flatpak
-        - gnome-software-plugin-flatpak
-
         # FUSE-Support
         - libfuse2t64
       state: present
       update_cache: yes
     ignore_errors: yes
+
+
+  ###########################################################################
+  # Flatpak-Unterstützung
+  ###########################################################################
+
+  - name: Installiere Flatpak
+    ansible.builtin.apt:
+      name:
+        - flatpak
+        - gnome-software-plugin-flatpak
+      state: present
+      update_cache: yes
     
 
   ###########################################################################
