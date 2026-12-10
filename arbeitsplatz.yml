@@ -195,6 +195,18 @@
       state: present
       method: system
       
+      
+  - name: Allen Flatpak-Anwendungen Zugriff auf IServ-Dateiordner erlauben
+    ansible.builtin.command:
+      argv:
+        - flatpak
+        - override
+        - --system
+        - --filesystem=~/Files
+        - --filesystem=~/Groups
+    register: flatpak_filesystem_override
+    changed_when: flatpak_filesystem_override.rc == 0
+      
   ###########################################################################
   # 7. Systempflege
   ###########################################################################
